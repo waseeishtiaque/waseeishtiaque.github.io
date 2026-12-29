@@ -1,15 +1,13 @@
 // Everything the website says lives in this one file.
-// To change a word on the site, change it here. The 3D code reads from this.
+// To change a word on any page, change it here and refresh.
 
 export const person = {
   name: 'Ishtiaque Rahman Wasee',
   shortName: 'Wasee',
-  line: 'I turn messy numbers into tools people can use.',
-  intro:
-    "I'm a final-year student at Tokyo International University. " +
-    'I like working with data about money: payments, spending, stock prices. ' +
-    'I build things with Python, SQL and Power BI, and I graduate in August 2027.',
+  headline: ['Learn it fast.', 'Ship it right.'],
+  intro: 'Final-year student in Tokyo, building software, data tools and products.',
   location: 'Based in Tokyo, Japan',
+  graduation: 'Graduating August 2027',
 };
 
 export const story = {
@@ -19,7 +17,7 @@ export const story = {
       'Most of what I build is about money: how people pay, spend, invest and send money home.',
     'At home I did debate for years. I was shy at first and not fluent. ' +
       'It taught me to stand up, explain something clearly and take questions. ' +
-      'I still use that every day, in class, at work and in the projects below.',
+      'I still use that every day, in class, at work and in my projects.',
   ],
 };
 
@@ -29,16 +27,18 @@ export const education = {
   faculty: 'Faculty of Economics',
   dates: 'September 2023 to August 2027',
   status: 'Final year',
-  courses: ['Python', 'R', 'Statistics', 'Economics', 'Cybersecurity', 'Computer networking', 'Data Science'],
+  courses: ['Python', 'R', 'Statistics', 'Economics', 'Cybersecurity', 'Computer networking', 'Data Science', 'Blockchain'],
 };
 
-// Each project gets its own page. "sculpture" picks the 3D shape made of cubes.
+// One page per project, at /projects/<id>/
+// "object" picks the 3D object on that page: tower, phone, candles, card or ball.
 export const projects = [
   {
     id: 'thesis',
     title: 'Thesis: mobile money and remittance',
-    sculpture: 'wave',
+    object: 'tower',
     status: 'Almost done',
+    question: 'Does mobile money bring remittance home the official way?',
     highlight: 'Abstract accepted at ISRC 2026, the International Student Research Conference at the University of Dhaka (Business, Law and Global Affairs track).',
     short: 'Does mobile money bring more remittance into official channels in Bangladesh?',
     tools: ['R', 'Time-series analysis', 'ARDL (autoregressive distributed lag) model', 'Collecting data from official sources', 'Research writing'],
@@ -46,19 +46,29 @@ export const projects = [
       'Millions of Bangladeshis work abroad and send money home. ' +
       'Many papers say mobile money helps that money come through official channels, ' +
       'but they assume it instead of testing it. So I tested it.',
-    points: [
-      'Built a monthly dataset from December 2018 to July 2025 using Bangladesh Bank publications: remittance, mobile money use, inflation, exchange rate and the number of people going abroad for work.',
-      'Used an ARDL (autoregressive distributed lag) model in R. The bounds test confirmed a long-run relationship.',
-      'In the long run, 1% more mobile money activity goes with about 0.3% more formal remittance.',
-      'The model passed its checks for autocorrelation, heteroskedasticity and stability.',
+    meta: [['Type', 'Undergraduate thesis'], ['Tools', 'R, ARDL model'], ['Data', 'Bangladesh Bank'], ['Period', 'Dec 2018 to Jul 2025']],
+    stats: [
+      ['80', 'months of data, built from official publications'],
+      ['+0.3%', 'formal remittance for every 1% more mobile money activity, in the long run', true],
+      ['3 of 3', 'model checks passed: autocorrelation, heteroskedasticity, stability'],
     ],
+    points: [
+      'Collected monthly remittance and mobile money data from Bangladesh Bank publications.',
+      'Added inflation, the exchange rate and the number of people going abroad for work.',
+      'Tested for a long-run relationship with the bounds test.',
+      'Built an ARDL (autoregressive distributed lag) model in R.',
+      'Checked the model for autocorrelation, heteroskedasticity and stability before trusting the result.',
+    ],
+    found: 'A positive long-run link: when mobile money activity grows, formal remittance grows with it. It is a link, not proof that one causes the other.',
+    chart: 'twoLines',
     images: [],
     links: [],
   },
   {
-    id: 'mfs',
+    id: 'payments',
     title: 'Mobile payments analytics',
-    sculpture: 'bars',
+    object: 'phone',
+    question: 'What does a mobile money service look like from the inside?',
     short: 'Growth, retention and fraud checks for a mobile money service.',
     tools: ['Python', 'pandas', 'Power BI', 'DAX', 'Excel', 'Streamlit'],
     about:
@@ -66,15 +76,22 @@ export const projects = [
       'Real transaction data is private, so I wrote a Python script that makes realistic data: ' +
       'about 52,000 transactions from 3,000 users over 18 months, with payday spikes, ' +
       'Friday weekends and users who leave and come back.',
+    meta: [['Type', 'Personal project'], ['Tools', 'Python, Power BI, Excel'], ['Data', 'Made in Python'], ['Live', 'Streamlit web app']],
+    stats: [
+      ['52,000', 'transactions from about 3,000 users over 18 months'],
+      ['42 of 50', 'hidden fraud users caught with four simple rules', true],
+      ['6x', 'how much my first profit model overstated revenue, before I fixed it'],
+    ],
     points: [
       'Built a Power BI model with a proper date table and DAX measures for volume, success rate, month-on-month growth and cohort retention.',
       'Hid 50 fraud users in the data, then wrote rules to find them without looking at the answers first. Three rules caught 30 of the 50. Adding a fourth rule for money that comes in and goes straight out caught 42.',
       'Made an Excel model of profit per transaction using bKash’s published cash-out fee, and found my first version overstated revenue about six times. I wrote down the mistake and the fix.',
       'Put the fraud rules on a live web page where you can switch them on and off.',
     ],
+    found: 'Simple rules catch a lot, but they also flag honest people: the same rules flagged 29 honest users. The next step is cutting those false alarms without missing fraud.',
     images: [
-      { src: 'images/mfs-dashboard.jpg', alt: 'Power BI dashboard with volume, users and success rate' },
-      { src: 'images/mfs-retention.jpg', alt: 'Cohort retention table, months since joining across the top' },
+      { src: '/images/mfs-dashboard.jpg', alt: 'Power BI dashboard with volume, users and success rate' },
+      { src: '/images/mfs-retention.jpg', alt: 'Cohort retention table, months since joining across the top' },
     ],
     links: [
       { label: 'Code on GitHub', url: 'https://github.com/waseeishtiaque/mfs-payments-analytics' },
@@ -84,7 +101,8 @@ export const projects = [
   {
     id: 'stocks',
     title: 'Interactive stock tracker',
-    sculpture: 'line',
+    object: 'candles',
+    question: 'Which stocks moved together, and which were risky?',
     short: 'Pick any stocks and any year, and see return and risk.',
     tools: ['Python', 'pandas', 'yfinance', 'matplotlib', 'Streamlit'],
     about:
@@ -92,12 +110,19 @@ export const projects = [
       'In that year JPMorgan returned 42.4%, Microsoft moved the least, ' +
       'and JPMorgan and Apple barely moved together. Then I turned it into an app ' +
       'so anyone can type their own tickers and pick a year.',
+    meta: [['Type', 'Personal project'], ['Tools', 'Python, Streamlit'], ['Data', 'Yahoo Finance'], ['Versions', 'Notebook, then app']],
+    stats: [
+      ['42.4%', 'JPMorgan’s return in 2024, the best of the three', true],
+      ['30-day', 'volatility, to show how risky each stock was'],
+      ['Any', 'tickers and any year in the app version'],
+    ],
     points: [
       'Downloads prices from Yahoo Finance when you ask for them.',
       'Shows prices, growth from a base of 100, daily returns and 30-day volatility.',
       'Builds a correlation table, so you can see which stocks move together.',
       'Ends with a short summary for each stock: total return, best day and worst day.',
     ],
+    found: 'In 2024, JPMorgan returned the most, Microsoft moved the least, and JPMorgan and Apple barely moved together.',
     images: [],
     links: [
       { label: 'App code on GitHub', url: 'https://github.com/waseeishtiaque/interactive-stock-tracker' },
@@ -107,43 +132,60 @@ export const projects = [
   {
     id: 'bank',
     title: 'Bank transaction analyzer',
-    sculpture: 'table',
-    short: 'SQL questions about where a year of spending went.',
+    object: 'card',
+    question: 'Where did the money actually go?',
+    short: 'SQL questions about where the spending went.',
     tools: ['SQL', 'SQLite', 'DB Browser for SQLite'],
     about:
       'My first SQL project. I loaded a set of bank transactions into SQLite ' +
       'and asked it plain questions: where does the money go, which month cost the most, ' +
       'which shop got the most visits.',
-    points: [
-      'Shopping was 46.8% of all spending.',
-      'March 2024 was the most expensive month, and Sunday the most expensive day.',
-      'Amazon Japan was the top shop, by money and by visits.',
-      'Used GROUP BY, ORDER BY, SUM, AVG and date functions to get there.',
+    meta: [['Type', 'Personal project'], ['Tools', 'SQL, SQLite'], ['Data', 'Bank transactions'], ['First', 'My first SQL project']],
+    stats: [
+      ['46.8%', 'of all spending went on shopping', true],
+      ['March', '2024 was the most expensive month'],
+      ['Sunday', 'was the most expensive day of the week'],
     ],
-    images: [{ src: 'images/bank-categories.jpg', alt: 'SQL result: spending by category' }],
+    points: [
+      'Loaded the transactions into a SQLite database.',
+      'Grouped spending by category, month, day of the week and shop.',
+      'Used GROUP BY, ORDER BY, SUM, AVG and date functions to get the answers.',
+      'Checked the results in DB Browser for SQLite.',
+    ],
+    found: 'Shopping was almost half of all spending, and Amazon Japan was the top shop, by money and by visits.',
+    images: [{ src: '/images/bank-categories.jpg', alt: 'SQL result: spending by category' }],
     links: [{ label: 'Code on GitHub', url: 'https://github.com/waseeishtiaque/Bank-Transaction-Analyzer' }],
   },
   {
     id: 'football',
     title: 'Footballer market value',
-    sculpture: 'scatter',
-    status: 'In progress',
-    short: 'Using machine learning to find players who cost less than they should.',
-    tools: ['Python', 'scikit-learn', 'Google Colab'],
+    object: 'ball',
+    question: 'Which players cost less than they should?',
+    short: 'Machine learning to find players who cost less than they should.',
+    tools: ['Python', 'pandas', 'scikit-learn', 'Google Colab'],
     about:
-      'A team project for my Data Science and AI course. We use Transfermarkt data ' +
-      'to predict what a player should be worth, then look for players whose real price ' +
+      'A team project for my Data Science and AI course. We used Transfermarkt data ' +
+      'to predict what a player should be worth, then looked for players whose real price ' +
       'is far below that.',
-    points: [
-      'Comparing linear regression, decision trees and other models we learned in class.',
-      'Ends with a presentation and a viva.',
+    meta: [['Type', 'Team course project'], ['Tools', 'Python, scikit-learn'], ['Data', 'Transfermarkt'], ['Players', '1,482']],
+    stats: [
+      ['1,482', 'players, split 80% for training and 20% for testing'],
+      ['0.72', 'R² for the best model (SVR) on players it had never seen', true],
+      ['€8.6m', 'average error, against €14.9m for a simple guess'],
     ],
+    points: [
+      'Cleaned Transfermarkt data for 1,482 players.',
+      'Split it 80/20 into training and test sets.',
+      'Compared linear regression, a decision tree and SVR (support vector regression).',
+      'Tuned each model with grid search and 5-fold cross-validation.',
+    ],
+    found: 'SVR was the best, with R² 0.72 and little overfitting. Linear regression came close at 0.70, and the decision tree reached 0.52.',
     images: [],
     links: [],
   },
 ];
 
-// Smaller things, shown as a short list under the projects.
+// Smaller things, shown on the Projects page.
 export const moreWork = [
   {
     title: 'Cybersecurity course project',
@@ -155,7 +197,7 @@ export const moreWork = [
   },
   {
     title: 'This website',
-    text: 'Built with HTML, CSS, JavaScript, Three.js and GSAP. No tracking, no cookies.',
+    text: 'Built with HTML, CSS, JavaScript and Three.js. No tracking, no cookies.',
   },
 ];
 
@@ -183,7 +225,10 @@ export const experience = [
     role: 'Financial Manager and Co-founder',
     place: 'Looms Avenue, a fashion startup in Dhaka (remote)',
     dates: 'March 2025 to August 2025',
-    points: ['Ran the money side of the startup, working with its data and analysis.'],
+    points: [
+      'Recorded the orders, managed the account and made the financial Excel files.',
+      'Built the websites.',
+    ],
   },
   {
     role: 'Debate coach',
@@ -219,18 +264,18 @@ export const university = [
 ];
 
 export const awards = [
-  { title: 'Semi-finalist, HSBC Business Case Competition', date: 'August 2025' },
+  { title: 'Semi-finalist, HSBC Business Case Competition, as team leader of a team of 4', date: 'August 2025' },
   { title: 'Special Mention, Impact Hub business pitch competition, Tokyo', date: 'June 2026' },
   { title: 'Research abstract accepted, ISRC 2026, University of Dhaka', date: '2026' },
   { title: 'National high school debate champion, with Habiganj Debating Society', date: 'December 2021' },
-  { title: 'Hosted cultural and academic event'},
+  { title: 'Hosted cultural and academic event' },
 ];
 
 export const skills = {
-  'Data and code': ['Python (pandas, numpy)', 'SQL (SQLite)', 'R', 'Streamlit', 'Git and GitHub'],
-  'Analysis tools': ['Power BI and DAX', 'Excel', 'Jupyter and Google Colab'],
-  'Web': ['HTML, CSS and JavaScript', 'Three.js'],
-  'Systems': ['Linux', 'Docker basics'],
+  'Programming': ['Python (pandas, NumPy, scikit-learn)', 'SQL (SQLite)', 'R', 'C++', 'Java', 'JavaScript'],
+  'Web': ['HTML and CSS', 'Next.js', 'Three.js', 'Streamlit'],
+  'Data and tools': ['Power BI and DAX', 'Excel', 'Git and GitHub', 'Jupyter and Google Colab'],
+  'Systems': ['Linux', 'Shell script', 'Docker basics', 'Computer networking'],
 };
 
 export const languages = [
@@ -241,7 +286,8 @@ export const languages = [
 ];
 
 export const certificates = [
-  { title: 'IELTS 7.5', date: 'August 2022' },
+  { title: 'IELTS 7.5', date: 'December 2026' },
+  { title: 'Full stack development course, University of Helsinki', date: 'Starting soon' },
   { title: 'Microsoft Excel, Simplilearn', date: 'August 2026' },
   { title: 'Business startup course, University of Dhaka and BRAC', date: 'July 2025' },
 ];
@@ -259,3 +305,6 @@ export const contact = {
     { label: 'Facebook', value: 'facebook.com/ishtiaque.wasee', url: 'https://www.facebook.com/ishtiaque.wasee' },
   ],
 };
+
+// Projects shown on the Home page
+export const featured = ['thesis', 'payments', 'football'];
