@@ -31,7 +31,7 @@ export const education = {
 };
 
 // One page per project, at /projects/<id>/
-// "object" picks the 3D object on that page: tower, phone, candles, card or ball.
+// "object" picks the 3D object on that page: tower, phone, subnet, candles, card or ball.
 export const projects = [
   {
     id: 'thesis',
@@ -97,6 +97,35 @@ export const projects = [
       { label: 'Code on GitHub', url: 'https://github.com/waseeishtiaque/mfs-payments-analytics' },
       { label: 'Try the live app', url: 'https://wasee-fraud-check.streamlit.app/' },
     ],
+  },
+  {
+    id: 'subnet',
+    title: 'Subnet calculator',
+    object: 'subnet',
+    question: 'Which addresses belong to the same network?',
+    short: 'A C++ command-line tool that works out a whole IPv4 network from one address.',
+    tools: ['C++17', 'Bit operations', 'IPv4 networking', 'Command line'],
+    about:
+      'I built this mainly to explore C++ and to understand networking and IP addresses from my computer networking class. ' +
+      'Type an address with a prefix, like 192.168.1.77/26, and it works out the network around it. ' +
+      'Then type a second address, and it tells you if both are in the same network.',
+    meta: [['Type', 'Personal practice project'], ['Language', 'C++17'], ['Topic', 'IPv4 subnets'], ['Runs in', 'Command line']],
+    stats: [
+      ['6', 'details from one address: mask, network, broadcast, first and last usable address, device count'],
+      ['/0 to /32', 'every prefix works, including the special /31 and /32 cases', true],
+      ['2', 'bit operations do the main work: AND for the network, OR for the broadcast'],
+    ],
+    points: [
+      'readIp reads the address and checks it has four parts from 0 to 255, with nothing extra.',
+      'joinParts turns the four parts into one 32-bit number.',
+      'A Subnet class finds the network with bit operations: network = ip & mask, broadcast = network | ~mask.',
+      'Handles the edge cases: /0 (C++ can’t shift by 32), and /31 and /32, where every address can be used.',
+      'Wrong input gives a clear message instead of a crash.',
+    ],
+    found: 'Once an address is a single 32-bit number, subnetting is just bit maths. Most of the work was in checking the input and getting the edge cases right.',
+    calculator: true,
+    images: [],
+    links: [{ label: 'Code on GitHub', url: 'https://github.com/waseeishtiaque/subnet-calculator' }],
   },
   {
     id: 'stocks',
@@ -307,4 +336,4 @@ export const contact = {
 };
 
 // Projects shown on the Home page
-export const featured = ['thesis', 'payments', 'football'];
+export const featured = ['thesis', 'payments', 'subnet', 'football'];

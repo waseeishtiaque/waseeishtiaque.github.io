@@ -28,7 +28,7 @@ const projectId = document.body.dataset.project;
 // ---------- the menu ----------
 const MENU = [
   { label: 'Home', href: '/', key: 'home', note: 'Start here' },
-  { label: 'Projects', href: '/projects/', key: 'projects', note: 'Thesis, payments, stocks, bank, football' },
+  { label: 'Projects', href: '/projects/', key: 'projects', note: 'Thesis, payments, subnets, stocks, bank, football' },
   { label: 'Experience', href: '/experience/', key: 'experience', note: 'Teaching, a startup, debate coaching' },
   { label: 'About', href: '/about/', key: 'about', note: 'Study, skills, languages' },
   { label: 'Contact', href: '/contact/', key: 'contact', note: 'Email, LinkedIn, GitHub, Facebook' },
@@ -128,7 +128,7 @@ function projectCard(p) {
 
 // a small, different bar pattern for each project card
 function miniChart(id) {
-  const sets = { thesis: [30, 45, 40, 62, 80], payments: [25, 38, 52, 66, 90], stocks: [60, 42, 70, 52, 84], bank: [88, 40, 55, 30, 46], football: [70, 50, 64, 42, 76] };
+  const sets = { thesis: [30, 45, 40, 62, 80], payments: [25, 38, 52, 66, 90], subnet: [50, 50, 90, 90, 50], stocks: [60, 42, 70, 52, 84], bank: [88, 40, 55, 30, 46], football: [70, 50, 64, 42, 76] };
   // set with .style (not a style attribute), which the page's security rules allow
   return (sets[id] || sets.thesis).map((h) => { const s = el('s'); s.style.height = `${h}%`; return s; });
 }
@@ -158,7 +158,7 @@ function homePage(main) {
     ),
     el('section', { class: 'block' },
       sectionHead('Selected projects'),
-      el('div', { class: 'cards' }, C.featured.map((id) => projectCard(C.projects.find((x) => x.id === id)))),
+      el('div', { class: 'cards four' }, C.featured.map((id) => C.projects.find((x) => x.id === id)).filter(Boolean).map(projectCard)),
       el('a', { class: 'more-link', href: '/projects/' }, 'All projects'),
     ),
     el('section', { class: 'block split' },
@@ -211,6 +211,7 @@ function projectPage(main) {
     ),
     el('section', { class: 'meta' }, p.meta.map(([k, v]) => el('div', {}, k, el('b', {}, v)))),
     el('section', { class: 'stats' }, p.stats.map(([v, label, acc]) => el('div', { class: 'stat' }, el('b', { class: acc ? 'acc' : null }, v), el('span', {}, label)))),
+    p.calculator ? calculatorBox() : null,
     el('section', { class: 'block two' },
       el('div', {}, el('h2', {}, 'What I did'), el('ol', { class: 'steps' }, p.points.map((t) => el('li', {}, t)))),
       el('div', {},
@@ -226,6 +227,73 @@ function projectPage(main) {
       el('div', {}, el('span', {}, 'Next project'), el('b', {}, next.title)),
       el('a', { class: 'btn', href: projectHref(next) }, 'Open'),
     ),
+  );
+}
+
+// ---------- the live subnet calculator ----------
+// The same steps as the C++ program, rewritten in JavaScript so it runs in the browser.
+function readIp(text) {
+  const m = text.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const parts = m.slice(1).map(Number);
+  if (parts.some((n) => n > 255)) return null;
+  return parts.reduce((num, n) => num * 256 + n, 0); // joinParts
+}
+const toText = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+function subnetOf(ip, prefix) {
+  const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+  const network = (ip & mask) >>> 0;
+  const broadcast = (network | (~mask >>> 0)) >>> 0;
+  return {
+    mask, network, broadcast, prefix,
+    first: prefix >= 31 ? network : network + 1,
+    last: prefix >= 31 ? broadcast : broadcast - 1,
+    devices: prefix === 32 ? 1 : prefix === 31 ? 2 : broadcast - network - 1,
+    contains: (other) => ((other & mask) >>> 0) === network,
+  };
+}
+
+function calculatorBox() {
+  const addr = el('input', { id: 'calc-addr', type: 'text', value: '192.168.1.77/26', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'calc-error' });
+  const other = el('input', { id: 'calc-other', type: 'text', value: '192.168.1.100', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'calc-error' });
+  const error = el('p', { id: 'calc-error', class: 'calc-error', 'aria-live': 'polite' });
+  const out = el('dl', { class: 'calc-out' });
+  const verdict = el('p', { class: 'calc-verdict', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const form = el('form', { class: 'calc-form', novalidate: '' },
+    el('div', {}, el('label', { for: 'calc-addr' }, 'Address with prefix'), addr),
+    el('div', {}, el('label', { for: 'calc-other' }, 'Second address to check'), other),
+    el('button', { class: 'btn primary', type: 'submit' }, 'Calculate'),
+  );
+  function run(auto = false) {
+    error.textContent = '';
+    const text = addr.value.trim();
+    const slash = text.indexOf('/');
+    if (slash < 0) { error.textContent = 'Please add a / and a number, for example /24'; return; }
+    const ip = readIp(text.slice(0, slash));
+    if (ip === null) { error.textContent = 'Not a valid IP address'; return; }
+    const pre = text.slice(slash + 1);
+    if (!/^\d{1,2}$/.test(pre) || +pre > 32) { error.textContent = 'The number after / must be from 0 to 32'; return; }
+    const sn = subnetOf(ip, +pre);
+    const rows = [['Subnet mask', toText(sn.mask)], ['Network', toText(sn.network)], ['Broadcast', toText(sn.broadcast)],
+      ['First usable', toText(sn.first)], ['Last usable', toText(sn.last)], ['Devices', sn.devices.toLocaleString('en-US')]];
+    out.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+    const o = readIp(other.value);
+    if (o === null) { verdict.textContent = 'The second address is not a valid IP address'; }
+    else verdict.textContent = `${other.value.trim()} is in ${sn.contains(o) ? 'the same network' : 'a different network'}`;
+    verdict.classList.toggle('same', o !== null && sn.contains(o));
+    // tell the 3D grid which block of addresses to light up
+    dispatchEvent(new CustomEvent('subnet:show', { detail: { network: sn.network, prefix: sn.prefix, fromDemo: auto } }));
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  [addr, other].forEach((i) => i.addEventListener('input', () => { error.textContent = ''; }));
+  requestAnimationFrame(() => run(true)); // fill the result box on load, but let the grid keep its demo
+  return el('section', { class: 'block try' },
+    el('div', {},
+      el('h2', {}, 'Try it'),
+      el('p', { class: 'body' }, 'This box runs the same steps as my C++ program, rewritten in JavaScript so it works in your browser. The grid above lights up the addresses in your network.'),
+      form, error,
+    ),
+    el('div', { class: 'calc-result' }, out, verdict),
   );
 }
 

@@ -457,4 +457,68 @@ export function ball(canvas) {
   s.start();
 }
 
-export const objects = { tower, phone, candles, card, ball };
+// ---------------------------------------------------------------
+// Subnet calculator: 256 addresses (x.x.x.0 to x.x.x.255) as a 16 x 16 grid.
+// The addresses inside the network rise and light up; the network and
+// broadcast addresses at each end of the block glow brightest.
+// ---------------------------------------------------------------
+export function subnet(canvas) {
+  const s = stage(canvas, { camPos: [0, 10.5, 15], look: [0, 0.2, 0], fov: 34, speed: 0.12, angle0: 0.5 });
+  if (!s) return;
+  const N = 256, GAP = 0.42;
+  const geo = new THREE.BoxGeometry(0.3, 1, 0.3);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.35 }), N);
+  s.spin.add(mesh);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(16 * GAP + 0.4, 0.08, 16 * GAP + 0.4), darkerMetal());
+  base.position.y = -0.04;
+  s.spin.add(base);
+  const DARK = new THREE.Color(0x34342F), ACC = new THREE.Color(ACCENT), EDGE = new THREE.Color(0xF3C2B0);
+  const h = new Float32Array(N).fill(0.12), target = new Float32Array(N).fill(0.12);
+  const col = Array.from({ length: N }, () => DARK.clone()), colT = Array.from({ length: N }, () => DARK.clone());
+  const dm = new THREE.Object3D();
+
+  // light up one block: start address (0-255) and how many addresses it has
+  function show(start, size) {
+    for (let i = 0; i < N; i++) {
+      const inside = i >= start && i < start + size;
+      const edge = inside && size > 2 && (i === start || i === start + size - 1);
+      target[i] = edge ? 1.5 : inside ? 0.9 : 0.12;
+      colT[i].copy(edge ? EDGE : inside ? ACC : DARK);
+    }
+  }
+  // until someone uses the calculator, show a few example networks
+  const demo = [[64, 64], [128, 32], [0, 128], [192, 16], [96, 32]];
+  let demoIndex = 0, userSet = false;
+  show(...demo[0]);
+  const timer = setInterval(() => { if (userSet || s.still) return; demoIndex = (demoIndex + 1) % demo.length; show(...demo[demoIndex]); }, 2600);
+  addEventListener('subnet:show', (e) => {
+    const { network, prefix } = e.detail;
+    if (!userSet && e.detail.fromDemo) return;
+    userSet = true;
+    clearInterval(timer);
+    // the grid shows the last part of the address, so prefixes under /24 fill the whole grid
+    if (prefix < 24) show(0, 256);
+    else show(network & 255, 2 ** (32 - prefix));
+  });
+
+  s.tick.push((t, dt) => {
+    const k = s.still ? 1 : Math.min(1, dt * 5);
+    for (let i = 0; i < N; i++) {
+      h[i] += (target[i] - h[i]) * k;
+      col[i].lerp(colT[i], k);
+      const r = Math.floor(i / 16), c = i % 16;
+      const wave = s.still ? 0 : Math.sin(t * 2 + i * 0.15) * 0.04 * (target[i] > 0.2 ? 1 : 0);
+      const hh = h[i] + wave;
+      dm.position.set((c - 7.5) * GAP, hh / 2, (r - 7.5) * GAP);
+      dm.scale.set(1, hh, 1);
+      dm.updateMatrix();
+      mesh.setMatrixAt(i, dm.matrix);
+      mesh.setColorAt(i, col[i]);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.needsUpdate = true;
+  });
+  s.start();
+}
+
+export const objects = { tower, phone, subnet, candles, card, ball };
